@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App</title>
+
+<style>
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#1e3c72,#2a5298);
+    font-family:Arial, sans-serif;
+}
+
+.container{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    width:350px;
+    text-align:center;
+}
+
+input{
+    width:70%;
+    padding:8px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    padding:8px 12px;
+    border:none;
+    border-radius:5px;
+    background:#1e3c72;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#2a5298;
+}
+
+.result{
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Weather App</h2>
+    <input type="text" id="city" placeholder="Enter city name">
+    <button onclick="getWeather()">Search</button>
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+
+const apiKey = "d4ec3196b497eadf71bf9570b31f83c9";  // 🔑 Replace this
+
+async function getWeather() {
+    const city = document.getElementById("city").value;
+    const resultDiv = document.getElementById("result");
+
+    if(city === ""){
+        resultDiv.innerHTML = "Please enter a city name";
+        return;
+    }
+
+    try{
+        const response = await fetch(
+            `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`
+        );
+
+        const data = await response.json();
+
+        if(data.cod === "404"){
+            resultDiv.innerHTML = "City not found";
+            return;
+        }
+
+        resultDiv.innerHTML = `
+            <p><strong>City:</strong> ${data.name}</p>
+            <p><strong>Temperature:</strong> ${data.main.temp} °C</p>
+            <p><strong>Weather:</strong> ${data.weather[0].description}</p>
+            <p><strong>Humidity:</strong> ${data.main.humidity}%</p>
+            <p><strong>Wind Speed:</strong> ${data.wind.speed} m/s</p>
+        `;
+    }
+    catch(error){
+        resultDiv.innerHTML = "Error fetching weather data";
+    }
+}
+
+</script>
+
+</body>
+</html>
